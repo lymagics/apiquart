@@ -1,0 +1,126 @@
+[project]
+name = "apiquart"
+dynamic = ["version"]  # derived from the git tag by hatch-vcs (see below)
+description = "The minimalistic API framework for Quart — input/output validation and OpenAPI from Pydantic"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "apiquart contributors" }]
+keywords = [
+    "quart",
+    "api",
+    "openapi",
+    "swagger",
+    "pydantic",
+    "validation",
+    "rest",
+    "async",
+]
+dependencies = [
+    "quart>=0.19",
+    "pydantic>=2.5,<3",
+]
+classifiers = [
+    "Environment :: Web Environment",
+    "Framework :: AsyncIO",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Operating System :: OS Independent",
+    "Topic :: Internet :: WWW/HTTP :: Dynamic Content",
+    "Topic :: Software Development :: Libraries :: Application Frameworks",
+]
+
+[project.optional-dependencies]
+auth = ["quart-httpauth"]
+yaml = ["pyyaml"]
+dev = [
+    "quart-httpauth",
+    "pyyaml",
+    "pytest",
+    "pytest-asyncio",
+    "pyhamcrest",            # assertion style mandated by the testing rules
+    "hypothesis",            # property-based testing
+    "pytest-randomly",       # random order + printed seed
+    "pytest-repeat",         # re-run flaky tests
+    "pytest-fail-slow",      # fail tests that run too slowly
+    "language-tool-python",  # grammar checks on string literals / messages
+    "coverage",
+    "pytest-cov",
+    "hypercorn",             # deep (integration) tests over a real ASGI server
+    "ruff",                  # linter
+    "black",                 # formatter
+    "mypy",                  # static type checker
+]
+docs = ["sphinx", "furo"]
+
+[project.urls]
+Homepage = "https://github.com/lymagics/apiquart"
+"Bug Tracker" = "https://github.com/lymagics/apiquart/issues"
+
+[build-system]
+requires = ["hatchling", "hatch-vcs"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+source = "vcs"
+fallback-version = "0.0.0"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/apiquart"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra --fail-slow=5s"
+markers = [
+    "online: marks tests that require network access",
+    "deep: integration tests that run the app over a real ASGI server",
+]
+
+[tool.coverage.run]
+source = ["apiquart"]
+branch = true
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "if __name__ == .__main__.:",
+    "if TYPE_CHECKING:",
+]
+
+[tool.black]
+line-length = 88
+target-version = ["py39"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py39"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "F",    # pyflakes
+    "I",    # isort
+    "B",    # flake8-bugbear
+    "UP",   # pyupgrade
+    "C4",   # flake8-comprehensions
+    "SIM",  # flake8-simplify
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["B011"]
+
+[tool.mypy]
+python_version = "3.10"
+files = ["src"]
+strict = true
+disallow_any_explicit = false
+warn_return_any = false
